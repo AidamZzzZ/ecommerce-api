@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// User Roles
+enum Role {
+  USER
+  ADMIN
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id  String @id @default(cuid())
+  name String
+  email String @unique
+  password String
+  role Role @default(USER) // default user role: USER
+  createdAt DateTime  @default(now())
+  updateAt DateTime @updatedAt
+  // Relations
+  comment Comment[]
+  cart Cart?
+}
+
+model Product {
+  id String @id @default(cuid())
+  name String
+  description String
+  price Float
+  stock Int
+  createAt DateTime @default(now())
+  updateAt DateTime @updatedAt
+  // Relations
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId String?
+  comments Comment[]
+  cartItems CartItem[]
+}
+
+model Category {
+  id String @id @default(cuid())
+  name String @unique
+  // Relations
+  products Product[]
+}
+
+model Comment {
+  id String @id @default(cuid())
+  content String
+  rating Int
+  createdAt DateTime @default(now())
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+}
+
+model Cart {
+  id String @id @default(cuid())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
+  items CartItem[]
+}
+
+model CartItem {
+  id String @id @default(cuid())
+  quantity Int
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  cartId String
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+}
